@@ -516,7 +516,10 @@ static bool loadObject(const char* const progPath) {
 static bool loadAllObjects() {
     // Enable on kernels that have the BPF CFI backports, see: b/488034908
     // b/494690861: funcs may trigger Real-time Kernel Protection (RKP)
-    bool funcs = isAtLeast26Q2 && isAtLeastKernelVersion(6, 6, 118);
+    // Global BPF functions accepting ctx pointers (e.g. find_accecn_options_offset
+    // in netd@funcs.o) require kernel vmlinux BTF (CONFIG_DEBUG_INFO_BTF=y).
+    bool funcs = isAtLeast26Q2 && isAtLeastKernelVersion(6, 6, 118) &&
+                 !access("/sys/kernel/btf/vmlinux", F_OK);
     if (funcs) {
         if (!loadObject(BPFROOT "offload@funcs.o")) return false;
         if (!loadObject(BPFROOT "test@funcs.o")) return false;

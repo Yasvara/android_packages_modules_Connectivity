@@ -25,6 +25,7 @@ filegroup {
     srcs: [
         "Android.bp",
         "NetBpfLoad.cpp",
+        "rust/src/*.rs",
         "netbpfload.31rc",
         "netbpfload.33rc",
         "netbpfload.35rc",
@@ -64,34 +65,17 @@ install_symlink {
     },
 }
 
-cc_binary {
+rust_binary {
     name: "netbpfload",
-
-    defaults: ["bpf_cc_defaults"],
-    cflags: [
-        "-Wformat",
-        "-Wformat-signedness",
-    ],
-    sanitize: {
-        integer_overflow: true,
-    },
-
-    header_libs: [
-        "bpf_headers",
-        "bpf_prog_mainline_headers",
-    ],
-    generated_headers: [
-        "bpf_prog_verification",
-    ],
+    defaults: ["yasvara_hw_rust_defaults"],
+    prefer_rlib: true,
+    crate_name: "netbpfload",
+    edition: "2021",
+    srcs: ["rust/src/main.rs"],
     shared_libs: [
-        "libbase",
-        "liblog",
         "libbpf",
+        "liblog",
     ],
-    static_libs: [
-        "libtetheringflags",
-    ],
-    srcs: ["NetBpfLoad.cpp"],
     apex_available: [
         "com.android.tethering",
         "//apex_available:platform",
